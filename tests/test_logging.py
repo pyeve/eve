@@ -9,13 +9,21 @@ class TestUtils(TestBase):
     flaskapp context
     """
 
-    @log_capture("eve")
+    @log_capture()
     def test_logging_info(self, log):
         self.app.logger.propagate = True
         self.app.logger.info("test info")
-        log.check(("eve", "INFO", "test info"))
 
-        log_record = log.records[0]
+        # capture from the root logger, so that the filters installed on the
+        # eve logger still run, but ignore records from other libraries (e.g.
+        # pymongo heartbeats)
+        records = [r for r in log.records if r.name == "eve"]
+        self.assertEqual(
+            [(r.name, r.levelname, r.getMessage()) for r in records],
+            [("eve", "INFO", "test info")],
+        )
+
+        log_record = records[0]
         self.assertEqual(log_record.clientip, None)
         self.assertEqual(log_record.method, None)
         self.assertEqual(log_record.url, None)
