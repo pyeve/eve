@@ -9,7 +9,7 @@ class TestUtils(TestBase):
     flaskapp context
     """
 
-    @log_capture()
+    @log_capture("eve")
     def test_logging_info(self, log):
         self.app.logger.propagate = True
         self.app.logger.info("test info")
