@@ -6,6 +6,8 @@ Here you can see the full list of changes between each Eve release.
 In Development
 --------------
 
+- Fix: ``post(resource, payload)`` now accepts a document or a list of documents
+  as a positional argument, just like ``post(resource, payl=payload)`` (#1544).
 - Breaking: dropped support for Python 3.9, which reached end of life.
   Eve now requires Python 3.10 or later.
 - New: officially support Python 3.13 and 3.14.
