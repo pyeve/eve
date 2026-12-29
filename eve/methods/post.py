@@ -16,24 +16,16 @@ from flask import abort
 from flask import current_app as app
 
 from eve.auth import requires_auth
-from eve.methods.common import (
-    build_response_document,
-    marshal_write_response,
-    oplog_push,
-    parse,
-    payload,
-    pre_event,
-    ratelimit,
-    resolve_document_etag,
-    resolve_embedded_fields,
-    resolve_sub_resource_path,
-    resolve_user_restricted_access,
-    resource_link,
-    store_media_files,
-    utcnow,
-)
+from eve.methods.common import (build_response_document,
+                                marshal_write_response, oplog_push, parse,
+                                payload, pre_event, ratelimit,
+                                resolve_document_etag, resolve_embedded_fields,
+                                resolve_sub_resource_path,
+                                resolve_user_restricted_access, resource_link,
+                                store_media_files, utcnow)
 from eve.utils import config, debug_error_message, parse_request
-from eve.versioning import insert_versioning_documents, resolve_document_version
+from eve.versioning import (insert_versioning_documents,
+                            resolve_document_version)
 
 
 @ratelimit()
