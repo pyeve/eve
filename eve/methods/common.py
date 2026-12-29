@@ -15,7 +15,7 @@ import time
 from collections import Counter
 from copy import copy
 from datetime import datetime, timezone
-from functools import cache, wraps
+from functools import cache, partial, wraps
 
 import simplejson as json
 from bson.dbref import DBRef
@@ -1322,8 +1322,11 @@ def resolve_document_etag(documents, resource):
             document[config.ETAG] = document_etag(document, ignore_fields=ignore_fields)
 
 
-def pre_event(f):
+def pre_event(f=None, *, positional_lookup=True):
     """Enable a Hook pre http request.
+
+    Set positional_lookup to False for POST, where the second argument
+    is the document or list of documents, not a sub-resource lookup.
 
     .. versionchanged:: 0.6
        Enable callback hooks for HEAD requests.
@@ -1335,6 +1338,9 @@ def pre_event(f):
 
     .. versionadded:: 0.2
     """
+
+    if f is None:
+        return partial(pre_event, positional_lookup=positional_lookup)
 
     @wraps(f)
     def decorated(*args, **kwargs):
@@ -1348,8 +1354,9 @@ def pre_event(f):
         rh_params = ()
         combined_args = kwargs
 
-        if len(args) > 1:
+        if positional_lookup and len(args) > 1:
             combined_args.update(args[1].items())
+            args = args[:1]
 
         if method in ("GET", "PATCH", "DELETE", "PUT"):
             gh_params = (resource, request, combined_args)
@@ -1365,8 +1372,7 @@ def pre_event(f):
             # resource hook
             getattr(app, event_name + "_" + resource)(*rh_params)
 
-        r = f(resource, **combined_args)
-        return r
+        return f(*args, **combined_args)
 
     return decorated
 

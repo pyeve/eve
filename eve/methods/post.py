@@ -30,7 +30,7 @@ from eve.versioning import (insert_versioning_documents,
 
 @ratelimit()
 @requires_auth("resource")
-@pre_event
+@pre_event(positional_lookup=False)
 def post(resource, payl=None):
     """
     Default function for handling POST requests, it has decorators for

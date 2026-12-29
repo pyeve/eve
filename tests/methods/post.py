@@ -698,6 +698,23 @@ class TestPost(TestBase):
         self.assert201(status)
         self.assertPostResponse(r)
 
+    def test_post_positional_payload(self):
+        payload = {"ref": "5432112345678901234567890"}
+        with self.app.test_request_context(self.known_resource_url):
+            r, _, _, status, _ = post(self.known_resource, payload)
+        self.assert201(status)
+        self.assertPostResponse(r)
+
+    def test_post_positional_bulk_payload(self):
+        payload = [
+            {"ref": "5432112345678901234567890"},
+            {"ref": "1234567890123456789054321"},
+        ]
+        with self.app.test_request_context(self.known_resource_url, method="POST"):
+            r, _, _, status, _ = post(self.known_resource, payload)
+        self.assert201(status)
+        self.assertPostResponse(r, [0, 1])
+
     def test_post_dependency_fields_with_default(self):
         # test that default values are resolved before validation. See #353.
         del self.domain["contacts"]["schema"]["ref"]["required"]
